@@ -202,10 +202,11 @@ static NSString *const kShareOptionUrl = @"url";
         UIPasteboard *pasteboard = [UIPasteboard generalPasteboard];
         [pasteboard setValue:message forPasteboardType:@"public.utf8-plain-text"];
         NSString *hint = [command.arguments objectAtIndex:4];
-        UIAlertView *alert = [[UIAlertView alloc] initWithTitle:@"" message:hint delegate:nil cancelButtonTitle:nil otherButtonTitles:nil];
-        [alert show];
+        // UIAlertView throws on a UIScene based app (cordova-ios 8+), so use UIAlertController.
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"" message:hint preferredStyle:UIAlertControllerStyleAlert];
+        [[self getTopMostViewController] presentViewController:alert animated:YES completion:nil];
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2800 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
-          [alert dismissWithClickedButtonIndex:-1 animated:YES];
+          [alert dismissViewControllerAnimated:YES completion:nil];
         });
       }
     });
@@ -321,12 +322,11 @@ static NSString *const kShareOptionUrl = @"url";
   if ([self isEmailAvailable]) {
 
     if (TARGET_IPHONE_SIMULATOR && IsAtLeastiOSVersion(@"8.0")) {
-      UIAlertView *alert = [[UIAlertView alloc] initWithTitle:@"SocialSharing plugin"
-                                                      message:@"Sharing via email is not supported on the iOS 8 simulator."
-                                                     delegate:nil
-                                            cancelButtonTitle:@"OK"
-                                            otherButtonTitles:nil];
-      [alert show];
+      UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"SocialSharing plugin"
+                                                                     message:@"Sharing via email is not supported on the iOS 8 simulator."
+                                                              preferredStyle:UIAlertControllerStyleAlert];
+      [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+      [[self getTopMostViewController] presentViewController:alert animated:YES completion:nil];
       return;
     }
 
